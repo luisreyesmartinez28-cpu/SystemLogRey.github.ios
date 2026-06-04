@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>CONTROL DE INVENTARIO</title>
+
+    <meta name="theme-color"
+        content="#0f172a">
+
+    <link rel="manifest"
+        href="manifest.json">
+
+    <!-- ICONOS -->
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- CHART JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- EXCEL -->
+
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+
+    <!-- CSS -->
+
+    <link rel="stylesheet"
+        href="style.css">
+
+</head>
+
+<body>
+
+    <div class="background"></div>
+
+    <!-- LOGIN -->
+
+    <div id="loginPage"
+        class="login-page">
+
+        <div class="login-card">
+
+            <div class="login-logo">
+
+                <i class="fa-solid fa-boxes-stacked"></i>
+
+            </div>
+
+            <h1>CONTROL DE INVENTARIO</h1>
+
+            <p>Acceso al Sistema</p>
+
+            <div class="login-form">
+
+                <input type="text"
+                    id="usuario"
+                    placeholder="Usuario">
+
+                <input type="password"
+                    id="password"
+                    placeholder="Contraseña">
+
+                <button onclick="iniciarSesion()">
+
+                    <i class="fa-solid fa-right-to-bracket"></i>
+
+                    Ingresar
+
+                </button>
+
+            </div>
+
+            <div id="mensajeLogin"></div>
+
+        </div>
+
+    </div>
+
+    <!-- SISTEMA -->
+
+    <div id="appPrincipal"
+        style="display:none;">
+
+        <div class="container">
+
+            <!-- HEADER -->
+
+            <header class="header">
+
+                <div id="usuarioActivo"></div>
+
+                <div class="fecha-card">
+
+                    <i class="fa-solid fa-calendar-days"></i>
+
+                    <div>
+
+                        <span>Fecha Actual</span>
+
+                        <input type="date"
+                            id="fechaActual"
+                            readonly>
+
+                    </div>
+
+                </div>
+
+                <div class="titulo">
+
+                    <h1>CONTROL DE INVENTARIO</h1>
+
+                    <p>
+                        Sistema Profesional de Gestión Logística
+                    </p>
+
+                </div>
+
+                <button class="logout-btn"
+                    onclick="cerrarSesion()">
+
+                    <i class="fa-solid fa-power-off"></i>
+
+                    Salir
+
+                </button>
+
+            </header>
+
+            <!-- TARJETAS -->
+
+            <section class="cards">
+
+                <div class="card">
+
+                    <div class="icon blue">
+
+                        <i class="fa-solid fa-boxes-stacked"></i>
+
+                    </div>
+
+                    <div class="info">
+
+                        <span>Cantidad Item</span>
+
+                        <h2 id="cantidadItems">0</h2>
+
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="icon green">
+
+                        <i class="fa-solid fa-coins"></i>
+
+                    </div>
+
+                    <div class="info">
+
+                        <span>Precio Total</span>
+
+                        <h2 id="precioTotal">0.00</h2>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- HERRAMIENTAS -->
+
+            <section class="tools">
+
+                <label class="upload-btn">
+
+                    <i class="fa-solid fa-file-excel"></i>
+
+                    Adjuntar Excel
+
+                    <input type="file"
+                        id="excelFile"
+                        accept=".xlsx,.xls">
+
+                </label>
+
+                <button class="dashboard-btn"
+                    onclick="mostrarDashboard()">
+
+                    <i class="fa-solid fa-chart-line"></i>
+
+                    Dashboard
+
+                </button>
+
+                <div class="search-box">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input type="text"
+                        id="busqueda"
+                        placeholder="Buscar Material, Descripción, Almacén o Status">
+
+                    <button id="btnLimpiar">
+
+                        <i class="fa-solid fa-xmark"></i>
+
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- TABLA -->
+
+            <section class="table-section">
+
+                <div class="table-header">
+
+                    <h3>Inventario General</h3>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table id="tablaInventario">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Material</th>
+
+                                <th>Texto breve de material</th>
+
+                                <th>Centro</th>
+
+                                <th>Almacén</th>
+
+                                <th>Unidad medida base</th>
+
+                                <th>Libre utilización</th>
+
+                                <th>Moneda</th>
+
+                                <th>Valor libre util</th>
+
+                                <th>Físico</th>
+
+                                <th>Faltante / Sobrante</th>
+
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- DASHBOARD -->
+
+    <div id="dashboardPage"
+        class="dashboard-page">
+
+        <div class="dashboard-container">
+
+            <header class="dash-header">
+
+                <div>
+
+                    <h1>DASHBOARD INVENTARIO</h1>
+
+                    <p>
+                        Análisis General Logístico
+                    </p>
+
+                </div>
+
+                <div class="acciones">
+
+                    <button class="exportar-btn" onclick="exportarHistorial()">
+
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+
+                        Exportar Historial
+
+                    </button>
+
+
+                    <button class="exportar-btn"
+                        onclick="exportarExcel()">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                        Exportar Excel
+
+                    </button>
+
+                    <button class="volver-btn"
+                        onclick="cerrarDashboard()">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                        Volver
+
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- TARJETAS DASHBOARD -->
+
+            <section class="dash-cards">
+
+                <div class="dash-card">
+
+                    <span>Total Items</span>
+
+                    <h2 id="dashItems">0</h2>
+
+                </div>
+
+                <div class="dash-card">
+
+                    <span>Precio Total</span>
+
+                    <h2 id="dashPrecio">0.00</h2>
+
+                </div>
+
+                <div class="dash-card">
+
+                    <span>Items OK</span>
+
+                    <h2 id="dashOk">0</h2>
+
+                </div>
+
+                <div class="dash-card">
+
+                    <span>Diferencias</span>
+
+                    <h2 id="dashDif">0</h2>
+
+                </div>
+
+            </section>
+
+            <!-- GRAFICOS -->
+
+            <section class="charts">
+
+                <div class="chart-box">
+
+                    <h3>Estado del Inventario</h3>
+
+                    <canvas id="estadoChart"></canvas>
+
+                </div>
+
+                <div class="chart-box">
+
+                    <h3>Valor por Almacén</h3>
+
+                    <canvas id="almacenChart"></canvas>
+
+                </div>
+
+            </section>
+
+            <!-- DIFERENCIAS -->
+
+            <section class="tabla-box">
+
+                <h3>Materiales con Diferencia</h3>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Material</th>
+
+                            <th>Descripción</th>
+
+                            <th>Almacén</th>
+
+                            <th>Diferencia</th>
+
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tablaDashboard">
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- FIREBASE -->
+
+    <script type="module"
+        src="firebase.js"></script>
+
+    <!-- JS PRINCIPAL -->
+
+    <script defer src="script.js"></script>
+
+    <!-- PWA -->
+
+    <script>
+
+        if ('serviceWorker' in navigator) {
+
+            navigator.serviceWorker.register(
+                'sw.js'
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>
