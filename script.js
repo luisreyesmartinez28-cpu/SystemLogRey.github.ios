@@ -537,7 +537,7 @@ function activarCalculos(){
 
         input.addEventListener(
 
-        "input",
+        "Change",
 
         async function(){
 
